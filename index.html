@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MANEX · Confirma tu turno</title>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1B2540;--blue:#2563EB;--bg:#F4F5F7;--line:#E3E6EB;--txt:#1F2430;--mut:#6B7280;--wa:#EFE7DE;--out:#DCF8C6;--n1:#2E7D32;--n2:#B7791F;--n3:#C62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Open Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--txt);background:var(--bg);font-size:14px}
+a{color:var(--blue);text-decoration:none}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:8px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.topbar b{color:var(--navy)} .topbar .sp{flex:1} .topbar a.on{font-weight:700;color:var(--navy)}
+.mut{color:var(--mut)}
+.clock{font-variant-numeric:tabular-nums;background:var(--navy);color:#fff;border-radius:6px;padding:3px 9px;font-weight:600;white-space:nowrap}
+.stage{display:flex;flex-direction:column;align-items:center;padding:16px 12px}
+.above{width:100%;max-width:400px;margin-bottom:10px}
+.phone{width:100%;max-width:400px;height:760px;max-height:calc(100vh - 110px);min-height:560px;background:#fff;border:10px solid #111;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.15);position:relative}
+@media (max-width:520px){.stage{padding:0}.above{padding:8px 10px 0;margin-bottom:6px}.phone{max-width:none;height:100vh;height:100dvh;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none}.hide-m{display:none!important}}
+.ph-head{background:var(--navy);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.ph-head .t{font-weight:700;font-size:16px}.ph-head .s{font-size:12px;opacity:.8}
+.ph-head .back{font-size:20px;cursor:pointer;padding:0 6px 0 0}
+.chat{flex:1;overflow-y:auto;background:var(--wa);padding:12px 10px}
+.b{max-width:84%;padding:8px 10px 4px;border-radius:8px;margin:6px 0;white-space:pre-line;box-shadow:0 1px 1px rgba(0,0,0,.08);line-height:1.38;width:fit-content}
+.b.in{background:#fff;margin-right:auto;border-top-left-radius:2px}
+.b.out{background:var(--out);margin-left:auto;border-top-right-radius:2px}
+.b.sys{background:#FFF4D6;margin:8px auto;font-size:12.5px;text-align:center}
+.b .h{font-size:11px;color:var(--mut);text-align:right;margin-top:2px}
+.btns{display:flex;gap:8px;margin:2px 0 10px;flex-wrap:wrap}
+.btn{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.red{border-color:var(--n3);color:var(--n3)}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:14px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.note{background:rgba(255,255,255,.92);border:1px dashed #9AA3B2;border-radius:10px;padding:10px 12px;margin:12px 0 4px;font-size:12.5px;color:#374151;line-height:1.45}
+.note b{color:var(--navy)}
+.badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.n1{background:var(--n1)}.n2{background:var(--n2)}.n3{background:var(--n3)}
+.pill{display:inline-block;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:600;background:#EEF0F3;color:#374151;white-space:nowrap}
+.pill.g{background:#E3F2E5;color:#1E6B23}.pill.y{background:#FFF1D6;color:#8A5A00}.pill.r{background:#FDE3E3;color:#A11B1B}.pill.b{background:#E3ECFD;color:#1D4ED8}
+.ph-body{flex:1;overflow-y:auto;background:#F7F8FA;padding:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line)}
+.chip{border:1px solid var(--line);border-radius:14px;padding:4px 10px;font-size:12px;background:#fff;cursor:pointer;white-space:nowrap;color:var(--txt)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .nm{font-weight:700}
+.card .ln{font-size:12.5px;color:#4B5563;margin-top:3px}
+.card.closed{opacity:.62}
+.card.esc{border-color:#F0B4B4;box-shadow:inset 3px 0 0 var(--n3)}
+.tmr{font-size:12px;font-weight:700;margin-top:6px;color:var(--navy)}
+.tmr.late{color:var(--n3)}.tmr.ok{color:var(--n1)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tabs{display:flex;border-top:1px solid var(--line);background:#fff}
+.tabs div{flex:1;text-align:center;padding:10px 0;font-size:13px;color:var(--mut);cursor:pointer;font-weight:600}
+.tabs div.on{color:var(--navy);box-shadow:inset 0 2px 0 var(--navy)}
+.cnt{display:inline-block;min-width:17px;border-radius:9px;background:var(--n3);color:#fff;font-size:10px;padding:1px 5px;margin-left:4px}
+.fld{margin-bottom:9px}.fld label{display:block;font-size:11.5px;color:var(--mut);margin-bottom:3px}
+.fld .ro{background:#F1F2F4;border-radius:7px;padding:8px 10px;font-size:13.5px}
+.fld select{width:100%;padding:8px;border:1px solid #C9CED6;border-radius:7px;font:inherit;background:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #F0F1F3;font-size:13px}
+.row:first-child{border-top:0}
+.inp{width:100%;padding:10px 12px;border:1px solid #C9CED6;border-radius:8px;font:inherit;font-size:15px}
+.chk{display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:13.5px}
+.chk input{width:18px;height:18px}
+.dh{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.dh .t{font-size:18px;font-weight:700}.dh .s{font-size:12.5px;opacity:.8}.dh .sp{flex:1}
+.wrap{max-width:1220px;margin:0 auto;padding:14px 18px 40px}
+.kcards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 4px}
+@media(max-width:820px){.kcards{grid-template-columns:repeat(2,1fr)}}
+.kc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kc .l{font-size:12px;color:var(--mut)}.kc .v{font-size:28px;font-weight:700;color:var(--navy);margin:4px 0 2px}.kc .s{font-size:12px;color:var(--mut)}
+table.t{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+table.t th{text-align:left;background:#F1F3F6;color:#374151;font-weight:600;padding:8px 10px;font-size:12px}
+table.t td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+.sem{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;background:#C4C9D2}
+.sem.bueno{background:var(--n1)}.sem.regular{background:var(--n2)}.sem.malo{background:var(--n3)}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}@media(max-width:920px){.grid2{grid-template-columns:1fr}}
+h3{font-size:14px;color:var(--navy);margin:18px 0 8px}
+.alert{background:#FDEDED;border:1px solid #F3C4C4;border-radius:10px;padding:8px 12px;margin-bottom:6px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px}
+.okbox{background:#EEF7EF;border:1px solid #CDE6D0;border-radius:10px;padding:8px 12px;font-size:13px;color:#1E6B23}
+.panel{max-width:1140px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+@media(max-width:880px){.panel{grid-template-columns:1fr}}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.big{font-size:46px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.05}
+.step{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:7px}
+.step .h{font-weight:700;width:48px;color:var(--navy);font-variant-numeric:tabular-nums}
+.step .d{flex:1;font-weight:600}.step .d small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.step.done{background:#F2F8F3;border-color:#D3E8D6}.step.done .h{color:var(--n1)}
+.lk{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #F0F1F3;font-size:13.5px}
+.lk:first-of-type{border-top:0}
+#qr{display:flex;justify-content:center;padding:8px 0}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;display:none;z-index:9;max-width:90vw}
+.cargando{padding:40px;text-align:center;color:var(--mut)}
+.above .chips{flex-wrap:wrap}
+.foot{font-size:11px;color:var(--mut);text-align:center;padding:6px 8px;background:#fff;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="app"><div class="cargando">Cargando prototipo…</div></div>
+<div id="toast"></div>
+<script>
+var PUBLICO = true, API = 'https://script.google.com/macros/s/AKfycbx-tu_KD9lRQACKLDuHAnUAOmLKsZ8iNFIBcok0csXyfrb-z8OOTV2jEFx2DBrQTA_0HQ/exec', BASE = API, QR_URL = '';
+var PARAMS = (function () { var o = {}; try { new URLSearchParams(location.search).forEach(function (v, k) { o[k] = v; }); } catch (e) {} o.v = 'trabajador'; return o; })();
+var google = { script: { history: { replace: function (s, p) { try { history.replaceState(null, '', '?' + new URLSearchParams(p).toString()); } catch (e) {} } } } };
+</script>
+<script>
+var V = String(PARAMS.v || 'panel').toLowerCase();
+var SIM_OFF = 0, POLL = null, BUSY = false, ST = {}, FORCE = false;
+var TZ = 'America/Santiago';
+
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function call(fn, arg) {
+  if (window.PUBLICO) {
+    return fetch(window.API + '?api=' + encodeURIComponent(fn) + '&arg=' + encodeURIComponent(JSON.stringify(arg || {})))
+      .then(function (r) { return r.json(); })
+      .then(function (o) { if (!o.ok) throw new Error(o.error); return o.data; });
+  }
+  return new Promise(function (res, rej) {
+    google.script.run.withSuccessHandler(function (r) {
+      var o = JSON.parse(r); if (o.ok) res(o.data); else rej(new Error(o.error));
+    }).withFailureHandler(rej).api(fn, JSON.stringify(arg || {}));
+  });
+}
+function toast(t) { var e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.k); toast.k = setTimeout(function () { e.style.display = 'none'; }, 4200); }
+function setNow(iso) { if (iso) SIM_OFF = new Date(iso).getTime() - Date.now(); }
+function simNow() { return new Date(Date.now() + SIM_OFF); }
+function hm(x) { if (!x) return ''; var d = new Date(x); return isNaN(d) ? '' : d.toLocaleTimeString('es-CL', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }); }
+function dia(x) { return new Date(x).toLocaleDateString('es-CL', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }); }
+function diaLargo(x) { return new Date(x).toLocaleDateString('es-CL', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' }); }
+function link(v, q) { return BASE + '?v=' + v + (q || ''); }
+function fmtMin(m) { m = Math.max(0, Math.round(m)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : ''); }
+function badge(n) { return n ? '<span class="badge n' + n + '">Nivel ' + n + '</span>' : ''; }
+function corto(s) { var p = String(s).split(' '); return p.length > 1 ? p[0] + ' ' + p[1].charAt(0) + '.' : p[0]; }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function setUrl(params) { try { google.script.history.replace(null, params); } catch (e) {} }
+
+setInterval(function () {
+  var t = dia(simNow()) + ' · ' + hm(simNow());
+  document.querySelectorAll('.js-clock').forEach(function (e) { e.textContent = t; });
+  document.querySelectorAll('.js-bigclock').forEach(function (e) { e.textContent = hm(simNow()); });
+}, 1000);
+
+function poll(fn, ms) {
+  clearInterval(POLL);
+  var run = function () {
+    if (BUSY) return;
+    BUSY = true;
+    fn().then(function () { BUSY = false; }, function (e) { BUSY = false; toast(e.message || String(e)); });
+  };
+  run(); POLL = setInterval(run, ms);
+}
+function act(fn, arg, after) {
+  document.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+  return call(fn, arg).then(function (r) { FORCE = true; return (after || refresh)(r); }).catch(function (e) { toast(e.message || String(e)); FORCE = true; refresh(); });
+}
+// Solo se vuelve a dibujar si cambiaron los datos (o el minuto, en vistas con plazos), para no perder clics ni casillas marcadas.
+function cambio(clave, d, porMinuto) {
+  var k = JSON.stringify(d, function (key, v) { return key === 'ahora' ? undefined : v; }) + (porMinuto ? '|' + Math.floor(simNow() / 60000) : '');
+  if (!FORCE && ST['k_' + clave] === k) return false;
+  FORCE = false; ST['k_' + clave] = k; return true;
+}
+var refresh = function () {};
+
+function topbar(extraCls) {
+  var vs = [['panel', 'Panel de la demo'], ['trabajador', 'Trabajador'], ['supervisor', 'Supervisor'], ['admin', 'Administrador'], ['coordinador', 'Coordinador']];
+  return '<div class="topbar ' + (extraCls || '') + '"><b>MANEX · Prototipo</b><span class="clock js-clock">' + dia(simNow()) + ' · ' + hm(simNow()) + '</span>' +
+    vs.map(function (x) { return '<a class="' + (V === x[0] ? 'on' : '') + '" href="' + link(x[0]) + '">' + x[1] + '</a>'; }).join('') +
+    '<span class="sp"></span><span class="mut">Datos ficticios · WhatsApp simulado</span></div>';
+}
+
+/* ═════════════ Trabajador (WhatsApp simulado, entra por el QR) ═════════════ */
+function vTrabajador() {
+  ST.wid = PARAMS.id || store('manex_wid') || '';
+  ST.nMsg = -1;
+  if (!ST.wid) return unirse();
+  refresh = function () {
+    return call('vista_trabajador', { id: ST.wid }).then(function (d) {
+      setNow(d.ahora);
+      if (!d.trabajador) { store('manex_wid', null); ST.wid = ''; clearInterval(POLL); return unirse(); }
+      if (cambio('w', d)) chatTrabajador(d);
+    });
+  };
+  poll(refresh, 4000);
+}
+function marco(head, body, foot) {
+  return (window.PUBLICO ? '' : topbar('hide-m')) + '<div class="stage"><div class="phone">' + head + body + (foot || '') + '</div></div>';
+}
+function unirse() {
+  clearInterval(POLL);
+  $('#app').innerHTML = marco('<div class="ph-head"><div><div class="t">MANEX Servicios</div><div class="s">Cuenta de empresa verificada</div></div></div>',
+    '<div class="chat"><div class="note" style="margin-top:4px"><b>Prueba el flujo del trabajador.</b><br>Vas a recibir el WhatsApp que MANEX envía a las 18:00 del día anterior a cada turno y responderás con un toque, como un soldador u operador en faena.<br><br>' +
+    '<input id="nom" class="inp" maxlength="40" placeholder="Tu nombre (opcional)"><br><br><button id="go" class="btn pri wide">Recibir el mensaje de MANEX</button></div>' +
+    '<div class="note">Prototipo IN5152 · Equipo 5. Datos ficticios: el mensaje no llega a tu WhatsApp real, se simula aquí.</div></div>');
+  $('#go').onclick = function () {
+    $('#go').disabled = true;
+    call('trabajador_unirse', { nombre: $('#nom').value }).then(function (r) {
+      ST.wid = r.id; store('manex_wid', r.id); setUrl({ v: 'trabajador', id: r.id }); vTrabajador();
+    }).catch(function (e) { toast(e.message); $('#go').disabled = false; });
+  };
+}
+function burbuja(m, yo) {
+  if (m.Canal === 'Llamada') return '<div class="b sys">📞 ' + esc(m.Texto) + ' · ' + hm(m.Hora) + '</div>';
+  var mio = m.De === yo;
+  return '<div class="b ' + (mio ? 'out' : 'in') + '">' + esc(m.Texto) + '<div class="h">' + hm(m.Hora) + (mio ? ' ✓✓' : '') + '</div></div>';
+}
+function botonesPendientes(ms, quien) {
+  var idx = -1, k;
+  for (k = ms.length - 1; k >= 0; k--) { if (ms[k].Botones) { idx = k; break; } }
+  if (idx < 0) return null;
+  for (k = idx + 1; k < ms.length; k++) { if (ms[k].De === quien) return null; }
+  return { idx: idx, botones: String(ms[idx].Botones).split('|') };
+}
+function chatTrabajador(d) {
+  var w = d.trabajador, ms = d.mensajes, i = d.incidencia;
+  var bp = ['Sin respuesta', 'Llamar', 'Pendiente'].indexOf(w.Estado) >= 0 ? botonesPendientes(ms, 'Trabajador') : null;
+  var html = '';
+  ms.forEach(function (m, k) {
+    html += burbuja(m, 'Trabajador');
+    if (bp && k === bp.idx) html += '<div class="btns">' + bp.botones.map(function (b, j) { return '<button class="btn ' + (j === 0 ? 'pri' : '') + '" data-b="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') + '</div>';
+  });
+  var nota = '';
+  if (i) {
+    nota = '<b>Detrás de escena</b><br>Se abrió la ficha N.º ' + esc(i.N) + ' (' + esc(i.Forma_deteccion) + ').<br>La matriz propone ' + badge(i.Nivel_propuesto) + ' ' + esc(i.Razon_nivel) + '.<br>' +
+      'Responsable: ' + esc(i.Responsable) + ' · respaldo: ' + esc(i.Respaldo) + '.<br>Estado: <b>' + esc(i.Estado) + '</b>' + (i.Hora_toma ? ' · tomado ' + hm(i.Hora_toma) + ' por ' + esc(i.Tomado_por) : ' · aún sin tomar') +
+      (window.PUBLICO ? '<br>El caso ya aparece en la app del Administrador.' : '<br><a href="' + link('admin', '&admin=' + encodeURIComponent(i.Responsable)) + '">Ver el caso en la app del Administrador →</a>');
+  } else if (w.Estado === 'Voy') {
+    nota = '<b>Detrás de escena</b><br>Turno confirmado en la etapa de ' + esc(String(w.Etapa).toLowerCase()) + '. Cuenta para el KPI 3 (turnos confirmados por WhatsApp) y aparece en el parte que recibe el supervisor una hora antes.';
+  } else if (bp) {
+    nota = 'Eres <b>' + esc(w.Nombre) + '</b>, trabajador transitorio en <b>' + esc(d.turno.Contrato) + '</b>. Responde con un botón, como en WhatsApp.';
+  }
+  if (nota) html += '<div class="note">' + nota + '</div>';
+  var cuerpo = '<div class="chat" id="chat">' + html + '</div>';
+  var foot = '<div class="foot">Prototipo IN5152 · datos ficticios · <a href="#" id="reset">empezar de nuevo</a></div>';
+  var chat = $('#chat'), top = chat ? chat.scrollTop : 0;
+  $('#app').innerHTML = marco('<div class="ph-head"><div><div class="t">MANEX Servicios</div><div class="s">Cuenta de empresa verificada · ' + esc(w.Nombre) + '</div></div></div>', cuerpo, foot);
+  chat = $('#chat');
+  if (ms.length !== ST.nMsg) { chat.scrollTop = chat.scrollHeight; ST.nMsg = ms.length; } else chat.scrollTop = top;
+  document.querySelectorAll('[data-b]').forEach(function (b) {
+    b.onclick = function () { act('trabajador_responder', { id: w.ID, boton: b.getAttribute('data-b') }); };
+  });
+  $('#reset').onclick = function (e) { e.preventDefault(); store('manex_wid', null); setUrl({ v: 'trabajador' }); PARAMS.id = ''; ST.wid = ''; unirse(); };
+}
+
+/* ═════════════ Supervisor del mandante ═════════════ */
+function vSupervisor() {
+  ST.turno = PARAMS.turno || 'MV-A'; ST.faltan = false; ST.sel = {}; ST.nMsg = -1;
+  refresh = function () { return call('vista_supervisor', { turno: ST.turno }).then(function (d) { setNow(d.ahora); ST.d = d; if (cambio('s', d)) renderSupervisor(); }); };
+  poll(refresh, 4000);
+}
+function renderSupervisor() {
+  var d = ST.d, t = d.turno, ms = d.mensajes;
+  var bp = !t.Cierre ? botonesPendientes(ms, 'Supervisor') : null;
+  var html = '';
+  ms.forEach(function (m, k) {
+    html += burbuja(m, 'Supervisor');
+    if (bp && k === bp.idx && !ST.faltan) html += '<div class="btns"><button class="btn pri" data-c="Todos presentes">Todos presentes</button><button class="btn red" data-c="Faltan">Faltan</button></div>';
+  });
+  if (bp && ST.faltan) {
+    html += '<div class="note"><b>¿Quién falta?</b>' + d.trabajadores.map(function (w) {
+      var dis = w.registrado ? ' checked disabled' : (ST.sel[w.ID] ? ' checked' : '');
+      return '<label class="chk"><input type="checkbox" data-w="' + esc(w.ID) + '"' + dis + '> ' + esc(w.Nombre) + (w.registrado ? ' <span class="pill g">ya registrado por MANEX</span>' : '') + '</label>';
+    }).join('') + '<div class="btns" style="margin-top:8px"><button class="btn red" id="envF">Enviar "Faltan"</button><button class="btn" id="canF">Volver</button></div></div>';
+  }
+  if (!ms.length) html += '<div class="note">El parte de asistencia llega 1 hora antes del turno (06:00) y el cierre 15 minutos después del inicio (07:15). Adelanta el reloj desde el <a href="' + link('panel') + '">panel de la demo</a>.</div>';
+  var chips = d.turnos.map(function (x) { return '<span class="chip ' + (x.ID_Turno === t.ID_Turno ? 'on' : '') + '" data-t="' + esc(x.ID_Turno) + '">' + esc(x.Contrato) + '</span>'; }).join('');
+  var chat = $('#chat'), top = chat ? chat.scrollTop : 0;
+  $('#app').innerHTML = topbar('hide-m') + '<div class="stage"><div class="above"><div class="chips" style="border:1px solid var(--line);border-radius:10px">' + chips + '</div></div><div class="phone">' +
+    '<div class="ph-head"><div><div class="t">MANEX Servicios</div><div class="s">Parte de asistencia · supervisor ' + esc(t.Contrato) + ' (' + esc(t.Supervisor) + ')</div></div></div>' +
+    '<div class="chat" id="chat">' + html + '</div><div class="foot">El supervisor solo usa WhatsApp · datos ficticios</div></div></div>';
+  chat = $('#chat');
+  if (ms.length !== ST.nMsg || ST.faltan) { chat.scrollTop = chat.scrollHeight; ST.nMsg = ms.length; } else chat.scrollTop = top;
+  document.querySelectorAll('[data-t]').forEach(function (c) { c.onclick = function () { ST.turno = c.getAttribute('data-t'); ST.faltan = false; ST.sel = {}; ST.nMsg = -1; FORCE = true; setUrl({ v: 'supervisor', turno: ST.turno }); refresh(); }; });
+  document.querySelectorAll('[data-c]').forEach(function (b) {
+    b.onclick = function () {
+      if (b.getAttribute('data-c') === 'Faltan') { ST.faltan = true; renderSupervisor(); return; }
+      act('supervisor_responder', { turno: t.ID_Turno, boton: 'Todos presentes' });
+    };
+  });
+  document.querySelectorAll('[data-w]').forEach(function (c) { c.onchange = function () { ST.sel[c.getAttribute('data-w')] = c.checked; }; });
+  if ($('#canF')) $('#canF').onclick = function () { ST.faltan = false; renderSupervisor(); };
+  if ($('#envF')) $('#envF').onclick = function () {
+    var ids = d.trabajadores.filter(function (w) { return w.registrado || ST.sel[w.ID]; }).map(function (w) { return w.ID; });
+    ST.faltan = false;
+    act('supervisor_responder', { turno: t.ID_Turno, boton: 'Faltan', faltan: ids });
+  };
+}
+
+/* ═════════════ App del Administrador de Contrato ═════════════ */
+function vAdmin() {
+  ST.admin = PARAMS.admin || 'Luis Soto'; ST.tab = PARAMS.tab || 'casos'; ST.filtro = 'Todos'; ST.ficha = null;
+  refresh = function () {
+    return call('vista_admin', {}).then(function (d) { setNow(d.ahora); ST.d = d; if (!ST.ficha && cambio('a', d, true)) renderAdmin(); });
+  };
+  poll(refresh, 4000);
+}
+function turnoDe(d, id) { return d.turnos.filter(function (t) { return t.ID_Turno === id; })[0] || {}; }
+function casosAdmin(d, a) {
+  return d.incidencias.filter(function (i) { return i.Responsable === a || (i.Respaldo === a && i.Escalada_por_tiempo === true && !i.Hora_cierre); });
+}
+function hecho(i) { return +i.Nivel === 3 ? !!i.Hora_contacto_GC : !!i.Hora_reposicion; }
+function timer(i) {
+  if (i.Hora_cierre) return { c: '', t: 'Cerrado ' + hm(i.Hora_cierre) + (i.Dentro_plazo === true ? ' · dentro de plazo' : ' · fuera de plazo') + (i.Min_reposicion !== '' ? ' · repuesto en ' + fmtMin(i.Min_reposicion) : '') };
+  var n = +i.Nivel, lim = new Date(i.Hora_limite), m = (lim - simNow()) / 60000;
+  if (hecho(i)) return { c: 'ok', t: (n === 3 ? 'Gerente Comercial contactó al mandante ' + hm(i.Hora_contacto_GC) : 'Repuesto ' + hm(i.Hora_reposicion)) + ' · falta cerrar la ficha' };
+  var acc = n === 3 ? 'El Gerente Comercial contacta al mandante' : 'Reponer';
+  return m >= 0 ? { c: '', t: acc + ' en ' + fmtMin(m) + ' (hasta ' + hm(lim) + ')' } : { c: 'late', t: 'Vencido hace ' + fmtMin(-m) + ' · ' + (n === 3 ? 'falta el contacto del Gerente Comercial' : 'falta reponer') };
+}
+function renderAdmin() {
+  var d = ST.d, a = ST.admin, cont = d.turnos.filter(function (t) { return t.Administrador === a; });
+  var casos = casosAdmin(d, a), abiertos = casos.filter(function (i) { return !i.Hora_cierre; });
+  var avisos = d.avisos.filter(function (m) { return m.Para === a; });
+  var head = '<div class="ph-head"><div><div class="t">' + { casos: 'Casos de hoy', turnos: 'Confirmación de turnos', avisos: 'Avisos' }[ST.tab] + '</div><div class="s">Administrador: ' + esc(a) + ' · ' + cont.map(function (t) { return esc(t.Contrato); }).join(', ') + '</div></div></div>';
+  var admins = ['Luis Soto', 'Marcela Pérez'].map(function (x) { return '<span class="chip ' + (x === a ? 'on' : '') + '" data-a="' + x + '">' + x + '</span>'; }).join('');
+  var body = '';
+  if (ST.tab === 'casos') {
+    var fil = ['Todos'].concat(cont.map(function (t) { return t.Contrato; }));
+    body += '<div class="chips">' + fil.map(function (f) { return '<span class="chip ' + (ST.filtro === f ? 'on' : '') + '" data-f="' + esc(f) + '">' + esc(f) + '</span>'; }).join('') + '</div><div class="ph-body" id="pb">';
+    var lista = casos.filter(function (i) { return ST.filtro === 'Todos' || i.Contrato === ST.filtro; });
+    lista.sort(function (x, y) {
+      if (!!x.Hora_cierre !== !!y.Hora_cierre) return x.Hora_cierre ? 1 : -1;
+      if (x.Hora_cierre) return new Date(y.Hora_cierre) - new Date(x.Hora_cierre);
+      if (+x.Nivel !== +y.Nivel) return +y.Nivel - +x.Nivel;
+      return new Date(x.Hora_limite) - new Date(y.Hora_limite);
+    });
+    if (!lista.length) body += '<div class="note">No hay casos abiertos. Cuando un trabajador responde “No puedo ir”, no contesta la llamada o el supervisor marca “Faltan”, el caso aparece aquí con el nivel que propone la matriz.</div>';
+    lista.forEach(function (i) {
+      var t = turnoDe(d, i.ID_Turno), tm = timer(i), cerrado = !!i.Hora_cierre;
+      var comoRespaldo = i.Responsable !== a;
+      body += '<div class="card ' + (cerrado ? 'closed' : '') + (i.Escalada_por_tiempo === true && !i.Hora_toma ? ' esc' : '') + '"><div class="top"><span class="nm">' + esc(i.Trabajador) + '</span>' + badge(i.Nivel) + '</div>' +
+        '<div class="ln">' + esc(i.Contrato) + ' · Turno ' + hm(t.Inicio) + ' · ' + esc(i.Forma_deteccion) + ' ' + hm(i.Hora_deteccion) + '</div>' +
+        '<div class="ln">' + esc(i.Razon_nivel) + (i.Detecto_primero === 'Mandante' ? ' · <b style="color:var(--n3)">lo detectó el mandante</b>' : '') + '</div>' +
+        (comoRespaldo ? '<div class="ln"><span class="pill r">Te llegó como respaldo de ' + esc(i.Responsable) + '</span></div>' : '') +
+        (!cerrado && !i.Hora_toma ? '<div class="ln"><span class="pill ' + (i.Escalada_por_tiempo === true ? 'r' : 'y') + '">Sin tomar · aviso ' + hm(i.Hora_aviso) + (i.Escalada_por_tiempo === true ? ' · escalado al respaldo y al Coordinador' : ' · se escala a los 15 min') + '</span></div>' : '') +
+        (!cerrado && i.Hora_toma ? '<div class="ln"><span class="pill b">Tomado ' + hm(i.Hora_toma) + ' por ' + esc(i.Tomado_por) + '</span>' + (i.Cobertura ? ' <span class="pill">' + esc(i.Cobertura) + '</span>' : '') + '</div>' : '') +
+        '<div class="tmr ' + tm.c + '">' + tm.t + '</div>';
+      if (!cerrado) {
+        body += '<div class="acts">';
+        if (!i.Hora_toma) body += '<button class="btn pri sm" data-x="tomar" data-n="' + esc(i.N) + '">Tomar caso</button>';
+        if (+i.Nivel < 3 && !i.Hora_reposicion) {
+          if (t.reservaDisponible > 0) body += '<button class="btn sm" data-x="Reserva" data-n="' + esc(i.N) + '">Reponer con reserva</button>';
+          if (i.Cobertura !== 'Reemplazo pedido a RR.HH.') body += '<button class="btn sm" data-x="Reemplazo pedido a RR.HH." data-n="' + esc(i.N) + '">Pedir reemplazo</button>';
+          else body += '<button class="btn sm" data-x="Reemplazo asignado" data-n="' + esc(i.N) + '">Reemplazo asignado</button>';
+        }
+        body += '<button class="btn sm" data-x="ficha" data-n="' + esc(i.N) + '">' + (hecho(i) ? 'Completar y cerrar' : 'Ver ficha') + '</button></div>';
+      } else body += '<div class="acts"><button class="btn sm" data-x="ficha" data-n="' + esc(i.N) + '">Ver ficha</button></div>';
+      body += '</div>';
+    });
+    body += '</div>';
+  } else if (ST.tab === 'turnos') {
+    body += '<div class="ph-body" id="pb">';
+    cont.forEach(function (t) {
+      var ws = d.trabajadores.filter(function (w) { return w.ID_Turno === t.ID_Turno; });
+      var conf = ws.filter(function (w) { return w.Estado === 'Voy'; }).length;
+      body += '<div class="card"><div class="top"><span class="nm">' + esc(t.Contrato) + '</span><span class="pill">' + hm(t.Inicio) + ' · ' + esc(t.Grupo) + '</span></div>' +
+        '<div class="ln">Confirmados ' + conf + ' de ' + ws.length + ' · mínimo ' + t.Dotacion_minima + ' · reserva disponible ' + t.reservaDisponible + '</div>';
+      ws.forEach(function (w) {
+        var p = { 'Voy': 'g', 'No puedo ir': 'r', 'No contesta': 'r', 'Ausente': 'r', 'Llamar': 'y', 'Sin respuesta': '' }[w.Estado] || '';
+        var lbl = w.Estado === 'Voy' ? 'Voy · ' + String(w.Etapa).toLowerCase() + ' ' + hm(w.Hora) : w.Estado === 'Llamar' ? 'Llamar ahora' : w.Estado;
+        body += '<div class="row"><span>' + esc(w.Nombre) + (w.Origen === 'QR' ? ' <span class="pill b">QR</span>' : '') + '</span><span class="pill ' + p + '">' + esc(lbl) + '</span></div>';
+        if (w.Estado === 'Llamar') body += '<div class="acts" style="margin:0 0 6px">📞 Resultado de la llamada: <button class="btn sm" data-l="Confirmó" data-id="' + esc(w.ID) + '">Confirmó</button><button class="btn sm" data-l="No puede ir" data-id="' + esc(w.ID) + '">No puede ir</button><button class="btn sm red" data-l="No contesta" data-id="' + esc(w.ID) + '">No contesta</button></div>';
+      });
+      body += '</div>';
+    });
+    body += '</div>';
+  } else {
+    body += '<div class="ph-body" id="pb">' + (avisos.length ? avisos.slice().reverse().map(function (m) { return '<div class="card"><div class="ln" style="margin:0"><b>' + hm(m.Hora) + '</b> · ' + esc(m.Texto) + '</div></div>'; }).join('') : '<div class="note">Sin avisos todavía.</div>') + '</div>';
+  }
+  var llamar = d.trabajadores.filter(function (w) { return w.Estado === 'Llamar' && cont.some(function (t) { return t.ID_Turno === w.ID_Turno; }); }).length;
+  var tabs = '<div class="tabs"><div data-tab="casos" class="' + (ST.tab === 'casos' ? 'on' : '') + '">Casos' + (abiertos.length ? '<span class="cnt">' + abiertos.length + '</span>' : '') + '</div>' +
+    '<div data-tab="turnos" class="' + (ST.tab === 'turnos' ? 'on' : '') + '">Turnos' + (llamar ? '<span class="cnt">' + llamar + '</span>' : '') + '</div>' +
+    '<div data-tab="avisos" class="' + (ST.tab === 'avisos' ? 'on' : '') + '">Avisos</div></div>';
+  var pb = $('#pb'), top = pb ? pb.scrollTop : 0;
+  $('#app').innerHTML = topbar('hide-m') + '<div class="stage"><div class="above"><div class="chips" style="border:1px solid var(--line);border-radius:10px"><span class="mut" style="font-size:12px;padding-top:4px">Ver como:</span>' + admins + '</div></div><div class="phone">' + head + body + tabs + '</div></div>';
+  if ($('#pb') && ST.keepScroll) $('#pb').scrollTop = top;
+  ST.keepScroll = true;
+  document.querySelectorAll('[data-a]').forEach(function (c) { c.onclick = function () { ST.admin = c.getAttribute('data-a'); ST.filtro = 'Todos'; ST.keepScroll = false; setUrl({ v: 'admin', admin: ST.admin }); renderAdmin(); }; });
+  document.querySelectorAll('[data-f]').forEach(function (c) { c.onclick = function () { ST.filtro = c.getAttribute('data-f'); renderAdmin(); }; });
+  document.querySelectorAll('[data-tab]').forEach(function (c) { c.onclick = function () { ST.tab = c.getAttribute('data-tab'); ST.keepScroll = false; renderAdmin(); }; });
+  document.querySelectorAll('[data-x]').forEach(function (b) {
+    b.onclick = function () {
+      var x = b.getAttribute('data-x'), n = b.getAttribute('data-n');
+      if (x === 'ficha') { ST.ficha = n; renderFicha(); return; }
+      if (x === 'tomar') act('admin_tomar', { n: n, admin: a });
+      else act('admin_cubrir', { n: n, cobertura: x, admin: a });
+    };
+  });
+  document.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { act('admin_llamada', { id: b.getAttribute('data-id'), resultado: b.getAttribute('data-l'), admin: a }); }; });
+}
+function renderFicha() {
+  var d = ST.d, i = d.incidencias.filter(function (x) { return String(x.N) === String(ST.ficha); })[0];
+  if (!i) { ST.ficha = null; return renderAdmin(); }
+  var t = turnoDe(d, i.ID_Turno), cerrado = !!i.Hora_cierre;
+  function ro(l, v) { return '<div class="fld"><label>' + l + '</label><div class="ro">' + v + '</div></div>'; }
+  function sel(id, l, ops, v, ph) {
+    if (cerrado) return ro(l, esc(v || '—'));
+    return '<div class="fld"><label>' + l + '</label><select id="' + id + '">' + (ph ? '<option value="">' + ph + '</option>' : '') + ops.map(function (o) { var val = o.v !== undefined ? o.v : o, txt = o.t || o; return '<option value="' + esc(val) + '"' + (String(val) === String(v) ? ' selected' : '') + '>' + esc(txt) + '</option>'; }).join('') + '</select></div>';
+  }
+  var tm = timer(i);
+  var body = '<div class="ph-body">' +
+    ro('Trabajador', esc(i.Trabajador) + ' · ' + esc(i.Contrato)) +
+    ro('Turno', dia(t.Inicio) + ' · ' + hm(t.Inicio) + ' a ' + hm(t.Fin)) +
+    ro('Detectada', hm(i.Hora_deteccion) + ' · ' + esc(i.Forma_deteccion) + ' · detectó primero: <b>' + esc(i.Detecto_primero) + '</b>') +
+    sel('fMot', 'Motivo (lista cerrada)', d.motivos, i.Motivo, 'Elegir motivo…') +
+    ro('Nivel propuesto por la matriz', badge(i.Nivel_propuesto) + ' ' + esc(i.Razon_nivel)) +
+    sel('fNiv', 'Nivel (lo confirma o cambia el Administrador)', [{ v: 1, t: 'Nivel 1 · turno cubierto' }, { v: 2, t: 'Nivel 2 · dotación en riesgo' }, { v: 3, t: 'Nivel 3 · situación crítica' }], i.Nivel) +
+    sel('fCob', 'Cobertura', d.coberturas.filter(function (c) { return c !== 'Reserva' || t.reservaDisponible > 0 || i.Cobertura === 'Reserva'; }), i.Cobertura, 'Elegir cobertura…') +
+    ro('Aviso al supervisor del mandante', i.Hora_aviso_supervisor ? 'Enviado ' + hm(i.Hora_aviso_supervisor) + ' (automático)' : (+i.Nivel === 1 ? 'Solo en el parte de asistencia (nivel 1)' : 'Pendiente')) +
+    ro('Responsable', esc(i.Responsable) + ' · respaldo ' + esc(i.Respaldo) + (i.Hora_toma ? ' · tomado ' + hm(i.Hora_toma) + ' por ' + esc(i.Tomado_por) + ' (' + i.Min_respuesta + ' min)' : ' · sin tomar')) +
+    ro('Plazo de la matriz', '<span class="tmr ' + tm.c + '" style="margin:0">' + tm.t + '</span>') +
+    (+i.Nivel === 3 ? ro('Contacto del Gerente Comercial', i.Hora_contacto_GC ? hm(i.Hora_contacto_GC) : 'Pendiente (lo registra el Gerente Comercial en el tablero)') : '') +
+    (cerrado ? ro('Cierre', hm(i.Hora_cierre) + ' · ' + (i.Dentro_plazo === true ? 'dentro de plazo' : 'fuera de plazo') + ' · detección a reposición: ' + (i.Min_reposicion !== '' ? i.Min_reposicion + ' min' : '—')) : '') +
+    '</div>' +
+    (cerrado ? '' : '<div style="display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid var(--line)"><button class="btn pri" style="flex:1" id="fGua">Guardar</button><button class="btn" style="flex:1" id="fCer">Cerrar incidencia</button></div>');
+  var head = '<div class="ph-head"><span class="back" id="fBack">←</span><div><div class="t">Ficha de incidencia</div><div class="s">Inasistencia a turno · N.º ' + esc(i.N) + '</div></div></div>';
+  $('#app').innerHTML = topbar('hide-m') + '<div class="stage"><div class="above"></div><div class="phone">' + head + body + '</div></div>';
+  $('#fBack').onclick = function () { ST.ficha = null; ST.keepScroll = false; renderAdmin(); };
+  function datos() { return { n: i.N, admin: ST.admin, motivo: $('#fMot').value, nivel: $('#fNiv').value, cobertura: $('#fCob').value }; }
+  var reabrir = function () { return call('vista_admin', {}).then(function (d2) { ST.d = d2; setNow(d2.ahora); FORCE = false; renderFicha(); }); };
+  if ($('#fGua')) $('#fGua').onclick = function () { act('admin_ficha', datos(), function () { toast('Ficha guardada'); return reabrir(); }); };
+  if ($('#fCer')) $('#fCer').onclick = function () { act('admin_cerrar', datos(), function () { toast('Incidencia cerrada'); return reabrir(); }).then(function () {}); };
+}
+
+/* ═════════════ Coordinador de Seguimiento / Gerente Comercial ═════════════ */
+function vCoordinador() {
+  refresh = function () { return call('vista_coordinador', {}).then(function (d) { setNow(d.ahora); ST.d = d; if (cambio('c', d, true)) renderCoord(); }); };
+  poll(refresh, 5000);
+}
+function renderCoord() {
+  var d = ST.d, k = d.kpis, r = k.resumen, inc = d.incidencias, now = simNow();
+  var atencion = inc.filter(function (i) { return !i.Hora_cierre && (i.Vencida === true || (i.Escalada_por_tiempo === true && !i.Hora_toma) || (+i.Nivel === 3 && !i.Hora_contacto_GC)); });
+  var k1 = k.lista[0];
+  var html = topbar() + '<div class="dh"><div><div class="t">Tablero de seguimiento · Reporte diario</div><div class="s">Turno del ' + diaLargo(d.dia) + ' · para el Coordinador de Seguimiento y el Gerente Comercial</div></div><span class="sp"></span><span class="clock js-clock">' + dia(now) + ' · ' + hm(now) + '</span></div><div class="wrap">';
+  html += '<div class="kcards">' +
+    '<div class="kc"><div class="l">Inasistencias del turno</div><div class="v">' + r.inasistencias + '</div><div class="s">en ' + r.contratos + ' contrato' + (r.contratos === 1 ? '' : 's') + '</div></div>' +
+    '<div class="kc"><div class="l">Detectadas primero por MANEX</div><div class="v">' + r.detectadasManex + ' de ' + r.inasistencias + '</div><div class="s">meta: 7 de cada 10 · hoy ' + (k1.valor === null ? '—' : k1.valor + ' %') + '</div></div>' +
+    '<div class="kc"><div class="l">Casos fuera de plazo</div><div class="v" style="color:' + (r.fueraPlazo ? 'var(--n3)' : 'var(--navy)') + '">' + r.fueraPlazo + '</div><div class="s">vencidos o cerrados fuera de la matriz</div></div>' +
+    '<div class="kc"><div class="l">Tiempo medio de reposición</div><div class="v">' + (r.reposicionMedia === null ? '—' : r.reposicionMedia + ' min') + '</div><div class="s">' + r.reposiciones + ' reposiciones registradas</div></div></div>';
+  html += '<div class="grid2"><div><h3>Requiere atención</h3>';
+  if (!atencion.length) html += '<div class="okbox">Nada vencido ni escalado. Todos los casos abiertos tienen responsable y están dentro de plazo.</div>';
+  atencion.forEach(function (i) {
+    var why = i.Vencida === true ? 'Vencido' : (+i.Nivel === 3 && !i.Hora_contacto_GC) ? 'Nivel 3 · falta contacto del Gerente Comercial (hasta ' + hm(i.Hora_limite) + ')' : 'Sin tomar en 15 min · avisado al respaldo';
+    html += '<div class="alert"><span>' + badge(i.Nivel) + ' <b>' + esc(i.Contrato) + '</b> · ' + esc(i.Trabajador) + ' · ' + why + '</span>' +
+      (+i.Nivel === 3 && !i.Hora_contacto_GC ? '<button class="btn sm" data-gc="' + esc(i.N) + '">Registrar contacto del Gerente Comercial</button>' : '<span class="mut">' + esc(i.Responsable) + '</span>') + '</div>';
+  });
+  html += '<h3>Casos por contrato</h3><table class="t"><tr><th>Contrato</th><th>Caso</th><th>Nivel</th><th>Estado</th><th>Detectó</th><th>Responsable</th><th>Tiempo</th></tr>';
+  d.turnos.forEach(function (t) {
+    var is = inc.filter(function (i) { return i.ID_Turno === t.ID_Turno; });
+    if (!is.length) {
+      html += '<tr><td>' + esc(t.Contrato) + '</td><td class="mut">Sin ausencias</td><td></td><td>' + (t.Cierre ? esc(t.Cierre) : '<span class="mut">sin cierre aún</span>') + '</td><td></td><td>' + esc(t.Administrador) + '</td><td></td></tr>';
+      return;
+    }
+    is.forEach(function (i, j) {
+      var tiempo = i.Min_reposicion !== '' ? 'repuesto en ' + fmtMin(i.Min_reposicion) : i.Hora_cierre ? '—' : timer(i).t;
+      html += '<tr><td>' + (j ? '' : esc(t.Contrato)) + '</td><td>' + esc(i.Trabajador) + '</td><td>' + badge(i.Nivel) + '</td><td>' + esc(i.Estado) + (i.Vencida === true ? ' <span class="pill r">vencido</span>' : '') + '</td><td>' + (i.Detecto_primero === 'MANEX' ? 'MANEX' : '<b style="color:var(--n3)">Mandante</b>') + '</td><td>' + esc(i.Tomado_por || i.Responsable) + '</td><td>' + esc(tiempo) + '</td></tr>';
+    });
+  });
+  html += '</table></div><div><h3>Indicadores del proceso</h3><table class="t"><tr><th>KPI</th><th>Valor</th><th>Meta</th></tr>';
+  k.lista.forEach(function (x) {
+    html += '<tr><td><span class="sem ' + (x.tramo === 'sin datos' ? '' : x.tramo) + '"></span><b>' + x.id + '</b> · ' + esc(x.nombre) + '<div class="mut" style="font-size:11.5px;margin-left:16px">' + esc(x.formula) + ' · línea base: ' + esc(x.base) + '</div></td><td style="white-space:nowrap"><b>' + (x.valor === null ? '—' : x.valor + ' %') + '</b><div class="mut" style="font-size:11.5px">' + x.num + ' de ' + x.den + '</div></td><td>' + x.meta + ' %</td></tr>';
+  });
+  html += '</table><h3>Confirmación de turnos</h3><table class="t"><tr><th>Contrato</th><th>Voy</th><th>No van</th><th>Sin confirmar</th></tr>';
+  d.turnos.forEach(function (t) {
+    var ws = d.trabajadores.filter(function (w) { return w.ID_Turno === t.ID_Turno; });
+    var c = function (f) { return ws.filter(f).length; };
+    html += '<tr><td>' + esc(t.Contrato) + '</td><td>' + c(function (w) { return w.Estado === 'Voy'; }) + ' de ' + ws.length + '</td><td>' + c(function (w) { return ['No puedo ir', 'No contesta', 'Ausente'].indexOf(w.Estado) >= 0; }) + '</td><td>' + c(function (w) { return ['Sin respuesta', 'Llamar', 'Pendiente'].indexOf(w.Estado) >= 0; }) + '</td></tr>';
+  });
+  html += '</table><p class="mut" style="font-size:12px;margin-top:12px">Prototipo con datos ficticios. En la implementación este tablero vive en Power BI y se actualiza a las 07:30, antes del reporte de las 08:00. Los datos salen del <a href="' + esc(d.url) + '" target="_blank">registro único en Google Sheets</a>.</p></div></div></div>';
+  $('#app').innerHTML = html;
+  document.querySelectorAll('[data-gc]').forEach(function (b) { b.onclick = function () { act('gc_contacto', { n: b.getAttribute('data-gc') }); }; });
+}
+
+/* ═════════════ Panel de la demo (reloj y accesos) ═════════════ */
+function vPanel() {
+  ST.conf = false;
+  refresh = function () { return call('vista_panel', {}).then(function (d) { setNow(d.ahora); ST.d = d; if (cambio('p', d, true)) renderPanel(); }); };
+  poll(refresh, 3000);
+}
+function renderPanel() {
+  var d = ST.d, h = d.hitos, now = simNow();
+  var todos = function (k) { return d.turnos.every(function (t) { return !!t[k]; }); };
+  var pasos = [
+    ['sol', 'Solicitud de confirmación', 'WhatsApp a cada trabajador la tarde anterior (Plantilla 1)', todos('Solicitud_enviada')],
+    ['rec', 'Recordatorio', 'A quien no respondió (Plantilla 4)', todos('Recordatorio_enviado')],
+    ['lla', 'Llamadas del Administrador', '2 h antes: llama a quien sigue sin confirmar', todos('Llamadas_marcadas')],
+    ['par', 'Parte de asistencia', '1 h antes, al supervisor del mandante (Plantilla 5)', todos('Parte_enviado')],
+    ['ini', 'Inicio del turno', 'Plazo del nivel 1: hasta 30 min después', new Date(h.ini) <= now],
+    ['cie', 'Cierre del supervisor', '“Todos presentes” o “Faltan” (Plantilla 6)', todos('Cierre_solicitado')],
+    ['rep', 'Reporte diario', 'El Coordinador revisa el tablero', !!d.reporte]
+  ];
+  var html = topbar() + '<div class="panel"><div><div class="box"><div class="mut" style="font-size:12px">Reloj de la demo (hora simulada)</div><div class="big js-bigclock">' + hm(now) + '</div>' +
+    '<div class="mut js-clock" style="margin-bottom:6px">' + dia(now) + '</div>' +
+    '<div style="font-size:13px">Turno simulado: <b>' + diaLargo(d.dia) + ', 07:00</b> · 5 contratos · ' + d.conteo.trabajadores + ' trabajadores (' + d.conteo.qr + ' por QR) · ' + d.conteo.incidencias + ' incidencias (' + d.conteo.abiertas + ' abiertas)</div></div>' +
+    '<h3>Hitos del turno: adelanta el reloj</h3>';
+  pasos.forEach(function (p) {
+    var t = new Date(h[p[0]]), done = p[3] || t <= now;
+    html += '<div class="step ' + (done ? 'done' : '') + '"><span class="h">' + hm(t) + '</span><span class="d">' + p[1] + '<small>' + p[2] + '</small></span>' +
+      (done ? '<span class="pill g">✓ listo</span>' : '<button class="btn sm pri" data-go="' + t.toISOString() + '">Ir a ' + hm(t) + '</button>') + '</div>';
+  });
+  html += '<div class="btns" style="margin-top:10px"><button class="btn sm" data-add="15">+15 min</button><button class="btn sm" data-add="60">+60 min</button>' +
+    (ST.conf ? '<button class="btn sm red" id="rst2">Sí, borrar casos y mensajes</button><button class="btn sm" id="rstN">Cancelar</button>' : '<button class="btn sm red" id="rst">Reiniciar demo</button>') + '</div>' +
+    '<p class="mut" style="font-size:12px">El sistema ejecuta cada hito cuando el reloj lo alcanza: envía los mensajes, aplica la matriz y hace correr los plazos (15 min para tomar un caso, 60 min para reponer en nivel 2). Algunos trabajadores de la base responden solos para que el tablero tenga datos.</p></div>';
+  var qrUrl = QR_URL || link('trabajador');
+  html += '<div><div class="box"><b>Prueba con el QR (flujo del trabajador)</b><div id="qr"></div><div style="font-size:11.5px;word-break:break-all" class="mut">' + esc(qrUrl) + '</div></div>' +
+    '<div class="box" style="margin-top:14px"><b>Abrir cada vista</b>' +
+    lk('Trabajador · Pedro Aguilera (Lomas Bayas)', link('trabajador', '&id=T007')) +
+    lk('Trabajador nuevo (lo que abre el QR)', qrUrl) +
+    lk('Supervisor · Mantos Verdes', link('supervisor', '&turno=MV-A')) +
+    lk('Supervisor · Lomas Bayas', link('supervisor', '&turno=LB-A')) +
+    lk('Administrador · Luis Soto', link('admin', '&admin=Luis%20Soto')) +
+    lk('Administrador · Marcela Pérez', link('admin', '&admin=Marcela%20P%C3%A9rez')) +
+    lk('Coordinador y Gerente Comercial · tablero', link('coordinador')) +
+    lk('Registro único (Google Sheets)', d.url) + '</div>' +
+    '<div class="box" style="margin-top:14px;font-size:13px;line-height:1.5"><b>Guion de 1:30 (lámina 17)</b><br>1. Pedro responde “No puedo ir” (o alguien del público con el QR).<br>2. Luis Soto ve el caso con su nivel, lo toma y repone con la reserva.<br>3. Ir a 06:00: el supervisor recibe el parte. Ir a 07:15: marca “Faltan”.<br>4. Ir a 08:00: el Coordinador ve el reporte y los KPI.</div></div></div>';
+  $('#app').innerHTML = html;
+  try { if (window.QRCode) new QRCode($('#qr'), { text: QR_URL || link('trabajador'), width: 190, height: 190, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { act('panel_ir', { iso: b.getAttribute('data-go') }); }; });
+  document.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () { act('panel_sumar', { min: +b.getAttribute('data-add') }); }; });
+  if ($('#rst')) $('#rst').onclick = function () { ST.conf = true; renderPanel(); };
+  if ($('#rstN')) $('#rstN').onclick = function () { ST.conf = false; renderPanel(); };
+  if ($('#rst2')) $('#rst2').onclick = function () { ST.conf = false; act('panel_reiniciar', {}); };
+}
+function lk(t, u) { return '<div class="lk"><span>' + t + '</span><a href="' + esc(u) + '" target="_blank">Abrir ↗</a></div>'; }
+
+({ trabajador: vTrabajador, supervisor: vSupervisor, admin: vAdmin, coordinador: vCoordinador, panel: vPanel }[V] || vPanel)();
+</script>
+</body>
+</html>
