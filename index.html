@@ -95,6 +95,39 @@ h3{font-size:14px;color:var(--navy);margin:18px 0 8px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;display:none;z-index:9;max-width:90vw}
 .cargando{padding:40px;text-align:center;color:var(--mut)}
 .above .chips{flex-wrap:wrap}
+.lv-head{background:var(--navy);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lv-head .t{font-size:20px;font-weight:700}.lv-head .s{font-size:12.5px;opacity:.8}
+.lv-clock{display:flex;flex-direction:column;align-items:center;margin-left:auto}
+.lv-clock span{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.lv-clock small{font-size:11.5px;opacity:.8}
+.lv-steps{display:flex;gap:6px;flex-wrap:wrap;max-width:600px}
+.lv-steps .btn{border-color:rgba(255,255,255,.3)}
+.lv-steps .btn.hecho{background:transparent;color:#AFC0DE;border-color:rgba(255,255,255,.25);opacity:1}
+.lv-qr{display:flex;align-items:center;gap:8px;background:#fff;color:var(--navy);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;line-height:1.25}
+.lv-cnt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:10px 16px}
+.lv-cnt .kc{padding:8px 12px}.lv-cnt .v{font-size:30px;margin:2px 0}
+.kc.rojo{border-color:#F3C4C4;background:#FDEDED}.kc.rojo .v{color:var(--n3)}
+.lv-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:12px;padding:0 16px 14px}
+.lv-col{background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0}
+.lv-col h3{margin:0;padding:10px 14px;border-bottom:1px solid var(--line)}
+.lv-scroll{overflow-y:auto;padding:10px 12px;height:calc(100vh - 262px);min-height:320px}
+.lv-sub{font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 6px}
+.fe{padding:7px 4px;border-bottom:1px solid #F0F1F3;font-size:13px}
+.fe .ft{font-variant-numeric:tabular-nums;color:var(--mut);font-size:12px}
+.fe .fx{margin-top:3px;color:#374151}
+.pill.p{background:#EFE6FB;color:#5B21B6}
+.nuevo{animation:flash 3s ease-out}
+@keyframes flash{0%{background:#FFF1B8}100%{background:transparent}}
+.card.nuevo,.alert.nuevo{animation:flashc 3s ease-out}
+@keyframes flashc{0%{box-shadow:0 0 0 3px #F5C542}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+.kpi{margin-bottom:9px}.kpi .kt{display:flex;justify-content:space-between;font-size:13px;gap:8px}
+.bar{position:relative;height:8px;background:#EEF0F3;border-radius:4px;margin:4px 0 2px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#C4C9D2}
+.bar i.bueno{background:var(--n1)}.bar i.regular{background:var(--n2)}.bar i.malo{background:var(--n3)}
+.bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy)}
+.sel{padding:4px 6px;border:1px solid #C9CED6;border-radius:12px;font:inherit;font-size:12px;background:#fff}
+@media(max-width:1100px){.lv-cols{grid-template-columns:minmax(0,1fr)}.lv-scroll{height:auto}.lv-cnt{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.nuevo,.card.nuevo,.alert.nuevo{animation:none}}
 .foot{font-size:11px;color:var(--mut);text-align:center;padding:6px 8px;background:#fff;border-top:1px solid var(--line)}
 </style>
 </head>
@@ -133,6 +166,8 @@ function dia(x) { return new Date(x).toLocaleDateString('es-CL', { timeZone: TZ,
 function diaLargo(x) { return new Date(x).toLocaleDateString('es-CL', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' }); }
 function link(v, q) { return BASE + '?v=' + v + (q || ''); }
 function fmtMin(m) { m = Math.max(0, Math.round(m)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : ''); }
+function nomT(t) { return t.Contrato + (/QR/.test(t.Grupo || '') ? ' (público)' : ''); }
+function activos(d) { return d.turnos.filter(function (t) { return d.trabajadores.some(function (w) { return w.ID_Turno === t.ID_Turno; }); }); }
 function badge(n) { return n ? '<span class="badge n' + n + '">Nivel ' + n + '</span>' : ''; }
 function corto(s) { var p = String(s).split(' '); return p.length > 1 ? p[0] + ' ' + p[1].charAt(0) + '.' : p[0]; }
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -266,7 +301,7 @@ function renderSupervisor() {
     }).join('') + '<div class="btns" style="margin-top:8px"><button class="btn red" id="envF">Enviar "Faltan"</button><button class="btn" id="canF">Volver</button></div></div>';
   }
   if (!ms.length) html += '<div class="note">El parte de asistencia llega 1 hora antes del turno (06:00) y el cierre 15 minutos después del inicio (07:15). Adelanta el reloj desde el <a href="' + link('panel') + '">panel de la demo</a>.</div>';
-  var chips = d.turnos.map(function (x) { return '<span class="chip ' + (x.ID_Turno === t.ID_Turno ? 'on' : '') + '" data-t="' + esc(x.ID_Turno) + '">' + esc(x.Contrato) + '</span>'; }).join('');
+  var chips = d.turnos.map(function (x) { return '<span class="chip ' + (x.ID_Turno === t.ID_Turno ? 'on' : '') + '" data-t="' + esc(x.ID_Turno) + '">' + esc(nomT(x)) + '</span>'; }).join('');
   var chat = $('#chat'), top = chat ? chat.scrollTop : 0;
   $('#app').innerHTML = topbar('hide-m') + '<div class="stage"><div class="above"><div class="chips" style="border:1px solid var(--line);border-radius:10px">' + chips + '</div></div><div class="phone">' +
     '<div class="ph-head"><div><div class="t">MANEX Servicios</div><div class="s">Parte de asistencia · supervisor ' + esc(t.Contrato) + ' (' + esc(t.Supervisor) + ')</div></div></div>' +
@@ -352,7 +387,7 @@ function renderAdmin() {
     body += '</div>';
   } else if (ST.tab === 'turnos') {
     body += '<div class="ph-body" id="pb">';
-    cont.forEach(function (t) {
+    cont.filter(function (t) { return d.trabajadores.some(function (w) { return w.ID_Turno === t.ID_Turno; }); }).forEach(function (t) {
       var ws = d.trabajadores.filter(function (w) { return w.ID_Turno === t.ID_Turno; });
       var conf = ws.filter(function (w) { return w.Estado === 'Voy'; }).length;
       body += '<div class="card"><div class="top"><span class="nm">' + esc(t.Contrato) + '</span><span class="pill">' + hm(t.Inicio) + ' · ' + esc(t.Grupo) + '</span></div>' +
@@ -447,15 +482,15 @@ function renderCoord() {
       (+i.Nivel === 3 && !i.Hora_contacto_GC ? '<button class="btn sm" data-gc="' + esc(i.N) + '">Registrar contacto del Gerente Comercial</button>' : '<span class="mut">' + esc(i.Responsable) + '</span>') + '</div>';
   });
   html += '<h3>Casos por contrato</h3><table class="t"><tr><th>Contrato</th><th>Caso</th><th>Nivel</th><th>Estado</th><th>Detectó</th><th>Responsable</th><th>Tiempo</th></tr>';
-  d.turnos.forEach(function (t) {
+  activos(d).forEach(function (t) {
     var is = inc.filter(function (i) { return i.ID_Turno === t.ID_Turno; });
     if (!is.length) {
-      html += '<tr><td>' + esc(t.Contrato) + '</td><td class="mut">Sin ausencias</td><td></td><td>' + (t.Cierre ? esc(t.Cierre) : '<span class="mut">sin cierre aún</span>') + '</td><td></td><td>' + esc(t.Administrador) + '</td><td></td></tr>';
+      html += '<tr><td>' + esc(nomT(t)) + '</td><td class="mut">Sin ausencias</td><td></td><td>' + (t.Cierre ? esc(t.Cierre) : '<span class="mut">sin cierre aún</span>') + '</td><td></td><td>' + esc(t.Administrador) + '</td><td></td></tr>';
       return;
     }
     is.forEach(function (i, j) {
       var tiempo = i.Min_reposicion !== '' ? 'repuesto en ' + fmtMin(i.Min_reposicion) : i.Hora_cierre ? '—' : timer(i).t;
-      html += '<tr><td>' + (j ? '' : esc(t.Contrato)) + '</td><td>' + esc(i.Trabajador) + '</td><td>' + badge(i.Nivel) + '</td><td>' + esc(i.Estado) + (i.Vencida === true ? ' <span class="pill r">vencido</span>' : '') + '</td><td>' + (i.Detecto_primero === 'MANEX' ? 'MANEX' : '<b style="color:var(--n3)">Mandante</b>') + '</td><td>' + esc(i.Tomado_por || i.Responsable) + '</td><td>' + esc(tiempo) + '</td></tr>';
+      html += '<tr><td>' + (j ? '' : esc(nomT(t))) + '</td><td>' + esc(i.Trabajador) + '</td><td>' + badge(i.Nivel) + '</td><td>' + esc(i.Estado) + (i.Vencida === true ? ' <span class="pill r">vencido</span>' : '') + '</td><td>' + (i.Detecto_primero === 'MANEX' ? 'MANEX' : '<b style="color:var(--n3)">Mandante</b>') + '</td><td>' + esc(i.Tomado_por || i.Responsable) + '</td><td>' + esc(tiempo) + '</td></tr>';
     });
   });
   html += '</table></div><div><h3>Indicadores del proceso</h3><table class="t"><tr><th>KPI</th><th>Valor</th><th>Meta</th></tr>';
@@ -463,14 +498,158 @@ function renderCoord() {
     html += '<tr><td><span class="sem ' + (x.tramo === 'sin datos' ? '' : x.tramo) + '"></span><b>' + x.id + '</b> · ' + esc(x.nombre) + '<div class="mut" style="font-size:11.5px;margin-left:16px">' + esc(x.formula) + ' · línea base: ' + esc(x.base) + '</div></td><td style="white-space:nowrap"><b>' + (x.valor === null ? '—' : x.valor + ' %') + '</b><div class="mut" style="font-size:11.5px">' + x.num + ' de ' + x.den + '</div></td><td>' + x.meta + ' %</td></tr>';
   });
   html += '</table><h3>Confirmación de turnos</h3><table class="t"><tr><th>Contrato</th><th>Voy</th><th>No van</th><th>Sin confirmar</th></tr>';
-  d.turnos.forEach(function (t) {
+  activos(d).forEach(function (t) {
     var ws = d.trabajadores.filter(function (w) { return w.ID_Turno === t.ID_Turno; });
     var c = function (f) { return ws.filter(f).length; };
-    html += '<tr><td>' + esc(t.Contrato) + '</td><td>' + c(function (w) { return w.Estado === 'Voy'; }) + ' de ' + ws.length + '</td><td>' + c(function (w) { return ['No puedo ir', 'No contesta', 'Ausente'].indexOf(w.Estado) >= 0; }) + '</td><td>' + c(function (w) { return ['Sin respuesta', 'Llamar', 'Pendiente'].indexOf(w.Estado) >= 0; }) + '</td></tr>';
+    html += '<tr><td>' + esc(nomT(t)) + '</td><td>' + c(function (w) { return w.Estado === 'Voy'; }) + ' de ' + ws.length + '</td><td>' + c(function (w) { return ['No puedo ir', 'No contesta', 'Ausente'].indexOf(w.Estado) >= 0; }) + '</td><td>' + c(function (w) { return ['Sin respuesta', 'Llamar', 'Pendiente'].indexOf(w.Estado) >= 0; }) + '</td></tr>';
   });
   html += '</table><p class="mut" style="font-size:12px;margin-top:12px">Prototipo con datos ficticios. En la implementación este tablero vive en Power BI y se actualiza a las 07:30, antes del reporte de las 08:00. Los datos salen del <a href="' + esc(d.url) + '" target="_blank">registro único en Google Sheets</a>.</p></div></div></div>';
   $('#app').innerHTML = html;
   document.querySelectorAll('[data-gc]').forEach(function (b) { b.onclick = function () { act('gc_contacto', { n: b.getAttribute('data-gc') }); }; });
+}
+
+/* ═════════════ Vista en vivo para el proyector ═════════════ */
+function vEnVivo() {
+  ST.seen = null; ST.mot = {};
+  refresh = function () { return call('vista_envivo', {}).then(function (d) { setNow(d.ahora); ST.d = d; if (cambio('e', d, true)) renderEnVivo(); }); };
+  poll(refresh, 2500);
+}
+function renderEnVivo() {
+  var d = ST.d, now = simNow(), k = d.kpis, h = d.hitos;
+  var primera = !ST.seen;
+  if (primera) ST.seen = {};
+  var nuevo = function (key) { var n = !primera && !ST.seen[key]; ST.seen[key] = 1; return n ? ' nuevo' : ''; };
+  var ws = d.trabajadores, inc = d.incidencias;
+  var cuenta = function (f) { return ws.filter(f).length; };
+  var qr = cuenta(function (w) { return w.Origen === 'QR'; });
+  var voy = cuenta(function (w) { return w.Estado === 'Voy'; });
+  var nova = cuenta(function (w) { return ['No puedo ir', 'No contesta', 'Ausente'].indexOf(w.Estado) >= 0; });
+  var sinr = cuenta(function (w) { return ['Sin respuesta', 'Llamar', 'Pendiente'].indexOf(w.Estado) >= 0; });
+  var abiertos = inc.filter(function (i) { return !i.Hora_cierre; });
+  var n3 = abiertos.filter(function (i) { return +i.Nivel === 3; }).length;
+  var pasos = [['sol', 'Solicitud'], ['rec', 'Recordatorio'], ['lla', 'Llamadas'], ['par', 'Parte'], ['cie', 'Cierre'], ['rep', 'Reporte']];
+  var html = '<div class="lv-head"><div><div class="t">MANEX · Vista en vivo</div><div class="s">Lo que ve el equipo mientras el público responde por WhatsApp (simulado)</div></div>' +
+    '<div class="lv-clock"><span class="js-bigclock">' + hm(now) + '</span><small class="js-clock">' + dia(now) + ' · ' + hm(now) + '</small></div><div class="lv-steps">' +
+    pasos.map(function (p) {
+      var t = new Date(h[p[0]]), hecho = t <= now;
+      return '<button class="btn sm ' + (hecho ? 'hecho' : 'pri') + '" ' + (hecho ? 'disabled' : 'data-go="' + t.toISOString() + '"') + '>' + hm(t) + ' ' + p[1] + '</button>';
+    }).join('') + '<button class="btn sm" data-add="15">+15 min</button></div>' +
+    '<div class="lv-qr"><div id="qr"></div><span>Escanea y sé<br>un trabajador</span></div></div>';
+  var tarjetas = [
+    [qr, 'Conectados por QR', 'personas del público'],
+    [voy, 'Confirmaron “Voy”', 'de ' + ws.length + ' programados'],
+    [nova, 'No van', 'avisaron, no contestan o faltaron'],
+    [sinr, 'Sin responder', 'reciben recordatorio y llamada'],
+    [abiertos.length, 'Casos abiertos', inc.length + ' fichas en total'],
+    [n3, 'Nivel 3 activos', 'el Gerente Comercial interviene']
+  ];
+  html += '<div class="lv-cnt">' + tarjetas.map(function (c, j) {
+    return '<div class="kc' + (j === 5 && c[0] ? ' rojo' : '') + '"><div class="l">' + c[1] + '</div><div class="v">' + c[0] + '</div><div class="s">' + c[2] + '</div></div>';
+  }).join('') + '</div><div class="lv-cols">';
+
+  // 1 · WhatsApp en vivo
+  var etiqueta = function (m) {
+    if (m.Canal === 'Llamada') return ['Llamada', 'y'];
+    if (m.De === 'Trabajador') return ['Trabajador → MANEX', 'g'];
+    if (m.De === 'Supervisor') return ['Supervisor → MANEX', 'g'];
+    if (m.Para === 'Supervisor') return ['MANEX → supervisor', 'p'];
+    return ['MANEX → trabajador', 'b'];
+  };
+  html += '<section class="lv-col"><h3>WhatsApp en vivo</h3><div class="lv-scroll">';
+  var ms = d.mensajes.slice().reverse();
+  if (!ms.length) html += '<div class="note">Aún no sale ningún mensaje. Presiona “18:00 Solicitud” y pide al público que escanee el QR.</div>';
+  ms.forEach(function (m) {
+    var e = etiqueta(m), txt = String(m.Texto).replace(/\s+/g, ' ');
+    html += '<div class="fe' + nuevo('m' + m.ID) + '"><div><span class="ft">' + hm(m.Hora) + '</span> <span class="pill ' + e[1] + '">' + e[0] + '</span> <b>' + esc(m.Nombre) + '</b>' +
+      (m.QR ? ' <span class="pill b">QR</span>' : '') + ' <span class="mut">' + esc(m.Contrato) + '</span></div><div class="fx">' + esc(txt.length > 150 ? txt.slice(0, 147) + '…' : txt) + '</div></div>';
+  });
+  html += '</div></section>';
+
+  // 2 · App del Administrador
+  html += '<section class="lv-col"><h3>App del Administrador</h3><div class="lv-scroll">';
+  var llamar = ws.filter(function (w) { return w.Estado === 'Llamar'; });
+  if (llamar.length) {
+    html += '<div class="lv-sub">Llamar ahora (2 h antes del turno)</div>';
+    llamar.forEach(function (w) {
+      html += '<div class="card' + nuevo('l' + w.ID) + '"><div class="top"><span class="nm">📞 ' + esc(w.Nombre) + (w.Origen === 'QR' ? ' <span class="pill b">QR</span>' : '') + '</span><span class="mut">' + esc(w.Contrato) + '</span></div>' +
+        '<div class="acts"><button class="btn sm" data-l="Confirmó" data-id="' + esc(w.ID) + '">Confirmó</button><button class="btn sm" data-l="No puede ir" data-id="' + esc(w.ID) + '">No puede ir</button><button class="btn sm red" data-l="No contesta" data-id="' + esc(w.ID) + '">No contesta</button></div></div>';
+    });
+  }
+  html += '<div class="lv-sub">Casos abiertos</div>';
+  if (!abiertos.length) html += '<div class="note">Sin casos abiertos. Cuando alguien responde “No puedo ir”, aparece aquí con el nivel que propone la matriz.</div>';
+  abiertos.slice().sort(function (x, y) { return (+y.Nivel - +x.Nivel) || (new Date(x.Hora_limite) - new Date(y.Hora_limite)); }).forEach(function (i) {
+    var t = d.turnos.filter(function (x) { return x.ID_Turno === i.ID_Turno; })[0] || {}, tm = timer(i), adm = i.Tomado_por || i.Responsable;
+    var w = ws.filter(function (x) { return x.ID === i.ID_Trabajador; })[0] || {};
+    html += '<div class="card' + (i.Escalada_por_tiempo === true && !i.Hora_toma ? ' esc' : '') + nuevo('i' + i.N + '-' + i.Nivel) + '"><div class="top"><span class="nm">' + esc(i.Trabajador) + (w.Origen === 'QR' ? ' <span class="pill b">QR</span>' : '') + '</span>' + badge(i.Nivel) + '</div>' +
+      '<div class="ln">' + esc(nomT(t)) + ' · ' + esc(i.Forma_deteccion) + ' ' + hm(i.Hora_deteccion) + (i.Detecto_primero === 'Mandante' ? ' · <b style="color:var(--n3)">lo detectó el mandante</b>' : '') + '</div>' +
+      '<div class="ln">Matriz: ' + esc(i.Razon_nivel) + '</div>' +
+      '<div class="ln">' + (i.Hora_toma ? '<span class="pill b">Tomado ' + hm(i.Hora_toma) + ' por ' + esc(i.Tomado_por) + '</span>' : '<span class="pill ' + (i.Escalada_por_tiempo === true ? 'r' : 'y') + '">Sin tomar · ' + esc(i.Responsable) + (i.Escalada_por_tiempo === true ? ' · escalado al respaldo' : '') + '</span>') +
+      (i.Cobertura ? ' <span class="pill">' + esc(i.Cobertura) + '</span>' : '') + '</div><div class="tmr ' + tm.c + '">' + tm.t + '</div><div class="acts">';
+    if (!i.Hora_toma) html += '<button class="btn pri sm" data-x="tomar" data-n="' + esc(i.N) + '" data-a="' + esc(i.Responsable) + '">Tomar caso</button>';
+    if (+i.Nivel < 3 && !i.Hora_reposicion) {
+      if (t.reservaDisponible > 0) html += '<button class="btn sm" data-x="Reserva" data-n="' + esc(i.N) + '" data-a="' + esc(adm) + '">Reponer con reserva</button>';
+      html += i.Cobertura !== 'Reemplazo pedido a RR.HH.' ? '<button class="btn sm" data-x="Reemplazo pedido a RR.HH." data-n="' + esc(i.N) + '" data-a="' + esc(adm) + '">Pedir reemplazo</button>'
+        : '<button class="btn sm" data-x="Reemplazo asignado" data-n="' + esc(i.N) + '" data-a="' + esc(adm) + '">Reemplazo asignado</button>';
+    }
+    if (+i.Nivel === 3 && !i.Hora_reposicion) html += '<button class="btn sm" data-x="Reemplazo asignado" data-n="' + esc(i.N) + '" data-a="' + esc(adm) + '">Reemplazo asignado</button>';
+    if (hecho(i) && i.Hora_reposicion) {
+      html += '<select class="sel" data-mot="' + esc(i.N) + '">' + d.motivos.map(function (o) { return '<option' + ((ST.mot[i.N] || 'Personal o familiar') === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' +
+        '<button class="btn sm pri" data-cerrar="' + esc(i.N) + '" data-a="' + esc(adm) + '">Cerrar ficha</button>';
+    }
+    html += '</div></div>';
+  });
+  var cerr = inc.filter(function (i) { return i.Hora_cierre; });
+  if (cerr.length) html += '<div class="lv-sub">Cerradas: ' + cerr.length + ' · ' + cerr.filter(function (i) { return i.Dentro_plazo === true; }).length + ' dentro de plazo</div>';
+  html += '</div></section>';
+
+  // 3 · Coordinador y Gerente Comercial
+  html += '<section class="lv-col"><h3>Coordinador y Gerente Comercial</h3><div class="lv-scroll">';
+  var atencion = abiertos.filter(function (i) { return i.Vencida === true || (i.Escalada_por_tiempo === true && !i.Hora_toma) || (+i.Nivel === 3 && !i.Hora_contacto_GC); });
+  atencion.forEach(function (i) {
+    var why = +i.Nivel === 3 && !i.Hora_contacto_GC ? 'Nivel 3: el Gerente Comercial debe llamar al mandante antes de las ' + hm(i.Hora_limite) : i.Vencida === true ? 'Vencido' : 'Sin tomar en 15 min, avisado al respaldo';
+    html += '<div class="alert' + nuevo('a' + i.N + why.slice(0, 8)) + '"><span>' + badge(i.Nivel) + ' <b>' + esc(i.Trabajador) + '</b> · ' + esc(i.Contrato) + '<br><small>' + why + '</small></span>' +
+      (+i.Nivel === 3 && !i.Hora_contacto_GC ? '<button class="btn sm" data-gc="' + esc(i.N) + '">Gerente llamó</button>' : '') + '</div>';
+  });
+  if (!atencion.length) html += '<div class="okbox">Nada vencido ni escalado.</div>';
+  var cierres = d.turnos.filter(function (t) { return t.Cierre_solicitado && !t.Cierre && ws.some(function (w) { return w.ID_Turno === t.ID_Turno; }); });
+  if (cierres.length) {
+    html += '<div class="lv-sub">Cierre del supervisor pendiente</div>';
+    cierres.forEach(function (t) {
+      html += '<div class="row"><span>' + esc(nomT(t)) + '</span><span><button class="btn sm" data-tp="' + esc(t.ID_Turno) + '">Todos presentes</button> <a class="btn sm red" target="_blank" href="' + link('supervisor', '&turno=' + t.ID_Turno) + '">Faltan…</a></span></div>';
+    });
+  }
+  html += '<div class="lv-sub">Confirmación por turno</div><table class="t"><tr><th>Turno</th><th>Voy</th><th>No van</th><th>Sin resp.</th></tr>';
+  activos(d).forEach(function (t) {
+    var tw = ws.filter(function (w) { return w.ID_Turno === t.ID_Turno; });
+    var c = function (f) { return tw.filter(f).length; };
+    html += '<tr><td>' + esc(nomT(t)) + '</td><td>' + c(function (w) { return w.Estado === 'Voy'; }) + '/' + tw.length + '</td><td>' + c(function (w) { return ['No puedo ir', 'No contesta', 'Ausente'].indexOf(w.Estado) >= 0; }) + '</td><td>' + c(function (w) { return ['Sin respuesta', 'Llamar', 'Pendiente'].indexOf(w.Estado) >= 0; }) + '</td></tr>';
+  });
+  html += '</table><div class="lv-sub">Indicadores</div>';
+  k.lista.forEach(function (x) {
+    var v = x.valor === null ? 0 : Math.max(0, Math.min(100, x.valor));
+    html += '<div class="kpi"><div class="kt"><span><span class="sem ' + (x.tramo === 'sin datos' ? '' : x.tramo) + '"></span>' + x.id + ' · ' + esc(x.nombre) + '</span><b>' + (x.valor === null ? '—' : x.valor + ' %') + '</b></div>' +
+      '<div class="bar"><i class="' + (x.tramo === 'sin datos' ? '' : x.tramo) + '" style="width:' + v + '%"></i><em style="left:' + x.meta + '%"></em></div><div class="mut" style="font-size:11.5px">' + x.num + ' de ' + x.den + ' · meta ' + x.meta + ' %</div></div>';
+  });
+  html += '</div></section></div>';
+  var scrolls = Array.prototype.map.call(document.querySelectorAll('.lv-scroll'), function (e) { return e.scrollTop; });
+  $('#app').innerHTML = html;
+  document.querySelectorAll('.lv-scroll').forEach(function (e, j) { if (scrolls[j]) e.scrollTop = scrolls[j]; });
+  try { if (window.QRCode) new QRCode($('#qr'), { text: QR_URL || link('trabajador'), width: 92, height: 92, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { act('panel_ir', { iso: b.getAttribute('data-go') }); }; });
+  document.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () { act('panel_sumar', { min: +b.getAttribute('data-add') }); }; });
+  document.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { act('admin_llamada', { id: b.getAttribute('data-id'), resultado: b.getAttribute('data-l') }); }; });
+  document.querySelectorAll('[data-x]').forEach(function (b) {
+    b.onclick = function () {
+      var x = b.getAttribute('data-x'), n = b.getAttribute('data-n'), a = b.getAttribute('data-a');
+      if (x === 'tomar') act('admin_tomar', { n: n, admin: a }); else act('admin_cubrir', { n: n, cobertura: x, admin: a });
+    };
+  });
+  document.querySelectorAll('[data-mot]').forEach(function (s) { s.onchange = function () { ST.mot[s.getAttribute('data-mot')] = s.value; }; });
+  document.querySelectorAll('[data-cerrar]').forEach(function (b) {
+    b.onclick = function () { var n = b.getAttribute('data-cerrar'); act('admin_cerrar', { n: n, motivo: ST.mot[n] || 'Personal o familiar', admin: b.getAttribute('data-a') }); };
+  });
+  document.querySelectorAll('[data-gc]').forEach(function (b) { b.onclick = function () { act('gc_contacto', { n: b.getAttribute('data-gc') }); }; });
+  document.querySelectorAll('[data-tp]').forEach(function (b) { b.onclick = function () { act('supervisor_responder', { turno: b.getAttribute('data-tp'), boton: 'Todos presentes' }); }; });
 }
 
 /* ═════════════ Panel de la demo (reloj y accesos) ═════════════ */
@@ -493,7 +672,7 @@ function renderPanel() {
   ];
   var html = topbar() + '<div class="panel"><div><div class="box"><div class="mut" style="font-size:12px">Reloj de la demo (hora simulada)</div><div class="big js-bigclock">' + hm(now) + '</div>' +
     '<div class="mut js-clock" style="margin-bottom:6px">' + dia(now) + '</div>' +
-    '<div style="font-size:13px">Turno simulado: <b>' + diaLargo(d.dia) + ', 07:00</b> · 5 contratos · ' + d.conteo.trabajadores + ' trabajadores (' + d.conteo.qr + ' por QR) · ' + d.conteo.incidencias + ' incidencias (' + d.conteo.abiertas + ' abiertas)</div></div>' +
+    '<div style="font-size:13px">Turno simulado: <b>' + diaLargo(d.dia) + ', 07:00</b>  · ' + d.conteo.trabajadores + ' trabajadores (' + d.conteo.qr + ' por QR) · ' + d.conteo.incidencias + ' incidencias (' + d.conteo.abiertas + ' abiertas)</div></div>' +
     '<h3>Hitos del turno: adelanta el reloj</h3>';
   pasos.forEach(function (p) {
     var t = new Date(h[p[0]]), done = p[3] || t <= now;
@@ -512,9 +691,10 @@ function renderPanel() {
     lk('Supervisor · Lomas Bayas', link('supervisor', '&turno=LB-A')) +
     lk('Administrador · Luis Soto', link('admin', '&admin=Luis%20Soto')) +
     lk('Administrador · Marcela Pérez', link('admin', '&admin=Marcela%20P%C3%A9rez')) +
+    lk('<b>Vista en vivo (para el proyector)</b>', link('envivo')) +
     lk('Coordinador y Gerente Comercial · tablero', link('coordinador')) +
     lk('Registro único (Google Sheets)', d.url) + '</div>' +
-    '<div class="box" style="margin-top:14px;font-size:13px;line-height:1.5"><b>Guion de 1:30 (lámina 17)</b><br>1. Pedro responde “No puedo ir” (o alguien del público con el QR).<br>2. Luis Soto ve el caso con su nivel, lo toma y repone con la reserva.<br>3. Ir a 06:00: el supervisor recibe el parte. Ir a 07:15: marca “Faltan”.<br>4. Ir a 08:00: el Coordinador ve el reporte y los KPI.</div></div></div>';
+    '<div class="box" style="margin-top:14px;font-size:13px;line-height:1.5"><b>Demo en vivo con el público</b><br>1. Reiniciar demo, abrir la vista en vivo en el proyector e ir a 18:00.<br>2. El público escanea el QR y responde; en pantalla aparecen los casos con su nivel.<br>3. Tomar y reponer casos en vivo. Ir a 21:00: a quien no respondió le llega el recordatorio.<br>4. Ir a 05:00 (llamadas), 06:00 (parte), 07:15 (cierre) y 08:00 (reporte y KPI).</div></div></div>';
   $('#app').innerHTML = html;
   try { if (window.QRCode) new QRCode($('#qr'), { text: QR_URL || link('trabajador'), width: 190, height: 190, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
   document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { act('panel_ir', { iso: b.getAttribute('data-go') }); }; });
@@ -525,7 +705,7 @@ function renderPanel() {
 }
 function lk(t, u) { return '<div class="lk"><span>' + t + '</span><a href="' + esc(u) + '" target="_blank">Abrir ↗</a></div>'; }
 
-({ trabajador: vTrabajador, supervisor: vSupervisor, admin: vAdmin, coordinador: vCoordinador, panel: vPanel }[V] || vPanel)();
+({ trabajador: vTrabajador, supervisor: vSupervisor, admin: vAdmin, coordinador: vCoordinador, panel: vPanel, envivo: vEnVivo }[V] || vPanel)();
 </script>
 </body>
 </html>
